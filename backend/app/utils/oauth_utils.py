@@ -29,98 +29,34 @@ from app.models.user import User
 
 
 class OAuthStateManager:
-    """Manages OAuth state tokens for security"""
+    """Manages OAuth state tokens in memory (no Redis required)."""
     
     def __init__(self):
-        self.oauth_states = {}  # Fallback in-memory storage
-        self._redis_client = None
-    
-    def _get_redis_client(self):
-        """Get Redis client for OAuth state storage"""
-        if self._redis_client is None:
-            try:
-                import redis
-                import ssl
-                from app.config import settings
-                # Configure SSL for Redis connection
-                ssl_context = ssl.create_default_context()
-                ssl_context.check_hostname = False
-                ssl_context.verify_mode = ssl.CERT_NONE
-                
-                self._redis_client = redis.from_url(
-                    settings.REDIS_URL, 
-                    decode_responses=True,
-                    ssl_cert_reqs=ssl.CERT_NONE,
-                    ssl_ca_certs=None,
-                    ssl_check_hostname=False
-                )
-            except Exception as e:
-                print(f"Failed to create Redis client: {e}")
-                self._redis_client = False  # Mark as failed to avoid retrying
-        return self._redis_client if self._redis_client is not False else None
+        self.oauth_states: Dict[str, Dict[str, Any]] = {}
     
     def generate_state(self, user_id: int, provider: str) -> str:
         """Generate a secure OAuth state token"""
         state = secrets.token_urlsafe(32)
-        state_data = {
+        self.oauth_states[state] = {
             'user_id': user_id,
             'provider': provider,
-            'expires_at': datetime.utcnow() + timedelta(minutes=10)
+            'expires_at': datetime.utcnow() + timedelta(minutes=10),
         }
-        
-        redis_client = self._get_redis_client()
-        if redis_client:
-            # Store in Redis with 10 minute expiration
-            import json
-            serialized_data = state_data.copy()
-            serialized_data['expires_at'] = serialized_data['expires_at'].isoformat()
-            redis_client.setex(f"oauth_state:{state}", 600, json.dumps(serialized_data))
-        else:
-            # Fallback to in-memory storage
-            self.oauth_states[state] = state_data
-        
         return state
     
     def validate_state(self, state: str) -> Optional[Dict[str, Any]]:
         """Validate and retrieve OAuth state"""
-        redis_client = self._get_redis_client()
-        if redis_client:
-            import json
-            data = redis_client.get(f"oauth_state:{state}")
-            if not data:
-                return None
-            
-            state_data = json.loads(data)
-            # Check expiration
-            expires_at = datetime.fromisoformat(state_data['expires_at'].replace('Z', '+00:00'))
-            if datetime.utcnow() > expires_at:
-                redis_client.delete(f"oauth_state:{state}")
-                return None
-            
-            return state_data
-        else:
-            # Fallback to in-memory storage
-            if state not in self.oauth_states:
-                return None
-            
-            state_data = self.oauth_states[state]
-            
-            # Check expiration
-            if datetime.utcnow() > state_data['expires_at']:
-                del self.oauth_states[state]
-                return None
-            
-            return state_data
+        if state not in self.oauth_states:
+            return None
+        state_data = self.oauth_states[state]
+        if datetime.utcnow() > state_data['expires_at']:
+            del self.oauth_states[state]
+            return None
+        return state_data
     
     def cleanup_state(self, state: str):
         """Remove used state token"""
-        redis_client = self._get_redis_client()
-        if redis_client:
-            redis_client.delete(f"oauth_state:{state}")
-        else:
-            # Fallback to in-memory storage
-            if state in self.oauth_states:
-                del self.oauth_states[state]
+        self.oauth_states.pop(state, None)
 
 
 class OAuthTokenExchanger:

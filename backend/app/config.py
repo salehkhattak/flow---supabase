@@ -13,13 +13,10 @@ class Settings(BaseSettings):
     DEBUG: bool = True
     SECRET_KEY: str = "your-secret-key-change-in-production"
     
-    # Database
+    # Database (Supabase PostgreSQL)
     DATABASE_URL: str = "postgresql://knowledge_user:knowledge_pass@localhost:5432/knowledge_db"
     
-    # Redis
-    REDIS_URL: str = "redis://localhost:6379/0"
-    
-    # Vector Database
+    # Vector Database (Optional)
     WEAVIATE_URL: str = "http://localhost:8080"
     WEAVIATE_API_KEY: str = ""
     
@@ -58,14 +55,14 @@ class Settings(BaseSettings):
     JIRA_CLIENT_ID: str = ""
     JIRA_CLIENT_SECRET: str = ""
     
-    # Confluence OAuth
-    CONFLUENCE_CLIENT_ID: str = ""
-    CONFLUENCE_CLIENT_SECRET: str = ""
-    
     # Slack OAuth
     SLACK_CLIENT_ID: str = ""
     SLACK_CLIENT_SECRET: str = ""
     SLACK_SIGNING_SECRET: str = ""
+    
+    # Legacy optional Confluence fields (kept empty for compatibility)
+    CONFLUENCE_CLIENT_ID: str = ""
+    CONFLUENCE_CLIENT_SECRET: str = ""
     
     # URLs (override on Render with your deployed URLs)
     FRONTEND_URL: str = "http://localhost:5173"

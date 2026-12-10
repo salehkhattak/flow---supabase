@@ -81,13 +81,13 @@ export default function SearchPage() {
     }
   }
 
-  const sources = ['slack', 'jira', 'github', 'confluence']
+  const sources = ['slack', 'jira', 'github']
   const activeTypes = new Set(brydges.filter((b) => b.is_active).map((b) => b.brydge_type.toLowerCase()))
 
   return (
     <AppShell
       title="Knowledge Search"
-      subtitle="Semantic search across Slack, Jira, GitHub, and Confluence"
+      subtitle="Semantic search across Slack, Jira, and GitHub"
     >
       <div className="space-y-6">
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -97,7 +97,7 @@ export default function SearchPage() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search engineering threads, Jira issues, pull requests, and RFCs..."
+              placeholder="Search engineering threads, Jira issues, and pull requests..."
               className="w-full rounded-2xl border border-foreground/15 bg-card pl-11 pr-28 py-4 text-sm focus:outline-none focus:border-foreground transition-colors"
             />
             <button

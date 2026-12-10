@@ -15,7 +15,7 @@ import { subscribeToTableChanges } from '../lib/supabase'
 import type { Brydge } from '../types/index'
 
 interface ProviderSpec {
-  type: 'slack' | 'jira' | 'github' | 'confluence'
+  type: 'slack' | 'jira' | 'github'
   name: string
   category: string
   description: string
@@ -46,14 +46,6 @@ const PROVIDERS: ProviderSpec[] = [
     description:
       'Index pull requests, commit history, and code review context across repositories.',
     capabilities: ['PR & Commit Sync', 'Code Context RAG', 'Branch Traceability'],
-  },
-  {
-    type: 'confluence',
-    name: 'Confluence',
-    category: 'Engineering Documentation',
-    description:
-      'Connect RFCs, runbooks, and architecture pages so agents reason over live docs.',
-    capabilities: ['RFC & Runbook Sync', 'Semantic Search', 'Citation Links'],
   },
 ]
 
@@ -188,7 +180,7 @@ export default function BrydgesPage() {
   return (
     <AppShell
       title="Integrations"
-      subtitle="Connect Slack, Jira, GitHub, and Confluence to power FLOW agents"
+      subtitle="Connect Slack, Jira, and GitHub agents backed by Supabase"
       actions={
         activeCount > 0 ? (
           <button

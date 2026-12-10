@@ -16,7 +16,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
-import { ConfluenceIcon, FlowLogo, GitHubIcon, JiraIcon, SlackIcon } from '../components/BrandIcons'
+import { FlowLogo, GitHubIcon, JiraIcon, SlackIcon } from '../components/BrandIcons'
 
 /**
  * Subtle animated particle & orchestration network canvas inspired by Optimus.
@@ -287,7 +287,7 @@ export default function LandingPage() {
                 <div>
                   <div className="font-display text-3xl sm:text-4xl text-foreground">4 Tools</div>
                   <div className="font-mono text-xs text-muted-foreground mt-1">
-                    Slack · Jira · GitHub · Docs
+                    Slack · Jira · GitHub · Supabase
                   </div>
                 </div>
                 <div>
@@ -403,7 +403,7 @@ export default function LandingPage() {
               </h2>
             </div>
             <p className="text-muted-foreground max-w-md text-base">
-              Native OAuth connections for Slack, Jira, GitHub, and Confluence keep every ticket,
+              Native connections for Slack, Jira, GitHub, and Supabase keep every ticket,
               thread, and commit synchronized in real time.
             </p>
           </div>
@@ -416,7 +416,7 @@ export default function LandingPage() {
                 detail:
                   'Capture engineering decisions, incident threads, and action items directly from channels.',
                 icon: <SlackIcon className="w-6 h-6" />,
-                badge: 'Primary',
+                badge: 'Agent',
               },
               {
                 name: 'Jira',
@@ -424,7 +424,7 @@ export default function LandingPage() {
                 detail:
                   'Inspect blockers, sync ticket status, and connect sprint issues to live code changes.',
                 icon: <JiraIcon className="w-6 h-6" />,
-                badge: 'Primary',
+                badge: 'Agent',
               },
               {
                 name: 'GitHub',
@@ -432,15 +432,15 @@ export default function LandingPage() {
                 detail:
                   'Correlate commits, pull requests, and repository history with team discussions.',
                 icon: <GitHubIcon className="w-6 h-6 text-foreground" />,
-                badge: 'Connected',
+                badge: 'Agent',
               },
               {
-                name: 'Confluence',
-                role: 'Engineering Docs',
+                name: 'Supabase',
+                role: 'PostgreSQL, Auth & Realtime',
                 detail:
-                  'Surface architecture specs, RFCs, and runbooks alongside active workflow runs.',
-                icon: <ConfluenceIcon className="w-6 h-6" />,
-                badge: 'Connected',
+                  'Persist workflow state, user sessions, and real-time agent updates with zero Redis overhead.',
+                icon: <Layers className="w-6 h-6 text-emerald-600" />,
+                badge: 'Core DB',
               },
             ].map((item) => (
               <div
@@ -492,7 +492,7 @@ export default function LandingPage() {
                 icon: Workflow,
                 title: 'Unified Workflow Digest',
                 description:
-                  'Automatically synthesize daily engineering activity across Slack, Jira, GitHub, and Confluence into a single actionable brief.',
+                  'Automatically synthesize daily engineering activity across Slack, Jira, and GitHub into a single actionable brief.',
               },
               {
                 icon: Bot,
@@ -624,7 +624,7 @@ export default function LandingPage() {
                 role: 'Workflow Planning & Routing',
                 status: 'Active',
                 progress: 92,
-                result: 'Routes queries across Slack, Jira, GitHub & Confluence.',
+                result: 'Routes queries across Slack, Jira, and GitHub.',
               },
               {
                 name: 'Jira & Sprint Agent',
@@ -787,8 +787,8 @@ export default function LandingPage() {
             Ready to orchestrate your engineering flow?
           </h2>
           <p className="text-muted-foreground max-w-xl mx-auto">
-            Sign in to connect Slack, Jira, GitHub, and Confluence and start running AI-powered
-            engineering workflows.
+            Sign in to connect Slack, Jira, and GitHub backed by Supabase and start running
+            AI-powered engineering workflows.
           </p>
           <div className="pt-2">
             <button

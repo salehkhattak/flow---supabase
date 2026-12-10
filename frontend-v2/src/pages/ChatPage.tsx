@@ -297,8 +297,8 @@ export default function ChatPage() {
                     Ask FLOW anything about your engineering work
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    Query Slack threads, Jira sprint blockers, GitHub pull requests, and Confluence
-                    docs in one place.
+                    Query Slack threads, Jira sprint blockers, and GitHub pull requests backed by
+                    Supabase.
                   </p>
                 </div>
                 <div className="flex flex-wrap justify-center gap-2 pt-2">
