@@ -20,7 +20,7 @@
     "remark-gfm": "^4.0.1"
   },
   "engines": {
-    "node": ">=20.0.0",
+    "node": "20.x",
     "npm": ">=8.0.0"
   },
   "devDependencies": {

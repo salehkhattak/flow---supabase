@@ -139,7 +139,7 @@ export default function BrydgesPage() {
   }
 
   const handleConnect = async (type: string) => {
-    const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:8000')
+    const apiUrl = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:8000')).replace(/\/+$/, '')
     const token = localStorage.getItem('auth_token')
     try {
       const response = await fetch(`${apiUrl}/api/oauth/${type}/authorize`, {

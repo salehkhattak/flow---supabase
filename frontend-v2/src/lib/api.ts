@@ -1,7 +1,7 @@
 import axios from 'axios'
 import type { SearchResponse, Source } from '../types/index'
 
-const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:8000')
+const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:8000')).replace(/\/+$/, '')
 
 const api = axios.create({
   baseURL: API_URL,

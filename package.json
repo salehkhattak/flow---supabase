@@ -1,13 +1,12 @@
 {
-  "name": "brydge-fullstack",
-  "version": "1.0.0",
-  "description": "Brydge AI Knowledge Hub - Full Stack Application",
+  "name": "flow-fullstack",
+  "version": "2.0.0",
+  "description": "FLOW — AI Engineering Workflow Orchestration",
   "scripts": {
-    "build": "cd frontend-v2 && npm ci && npm run build",
-    "postinstall": "npm run build"
+    "build": "cd frontend-v2 && npm ci && npm run build"
   },
   "engines": {
-    "node": ">=20.0.0",
+    "node": "20.x",
     "npm": ">=8.0.0"
   }
 }

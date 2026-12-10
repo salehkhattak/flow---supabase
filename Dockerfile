@@ -5,8 +5,7 @@ WORKDIR /app/frontend-v2
 COPY frontend-v2/package*.json ./
 RUN npm ci
 COPY frontend-v2/ ./
-# Vite outputs to ../backend/static (/app/backend/static)
-RUN mkdir -p /app/backend/static && npm run build
+RUN npm run build
 
 FROM python:3.11-slim
 
@@ -22,7 +21,7 @@ COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend/ ./
-COPY --from=frontend-builder /app/backend/static ./static
+COPY --from=frontend-builder /app/frontend-v2/dist ./static
 
 RUN mkdir -p /app/logs
 
