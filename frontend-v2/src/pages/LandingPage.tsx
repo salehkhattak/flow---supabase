@@ -1,521 +1,824 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Sun,
-  Moon,
   ArrowRight,
+  ArrowUpRight,
+  Bot,
+  CheckCircle2,
+  GitBranch,
+  Layers,
+  Menu,
+  ShieldCheck,
   Sparkles,
-  Search,
+  Terminal,
+  Workflow,
+  X,
   Zap,
-  Shield,
-  Github,
-  MessageSquare,
-  FileText,
-  CheckCircle,
-  ChevronRight,
 } from 'lucide-react'
-import brydgeLogo from '../assets/icons/brydge_logo.png'
-import githubIcon from '../assets/icons/github.png'
-import jiraIcon from '../assets/icons/jira.png'
-import confluenceIcon from '../assets/icons/confluence.png'
-import slackIcon from '../assets/icons/slack.png'
-import { useDarkMode } from '../contexts/DarkModeContext'
+import { useAuth } from '../contexts/AuthContext'
+import { ConfluenceIcon, FlowLogo, GitHubIcon, JiraIcon, SlackIcon } from '../components/BrandIcons'
 
-function LandingPage() {
-  const navigate = useNavigate()
-  const { darkMode, toggleDarkMode } = useDarkMode()
-  const shimmerStyleInjectedRef = useRef(false)
+/**
+ * Subtle animated particle & orchestration network canvas inspired by Optimus.
+ */
+function OrchestrationCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
   useEffect(() => {
-    document.title = 'Brydge - AI Knowledge Hub'
-  }, [])
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
 
-  // Inject shimmer keyframes once
-  useEffect(() => {
-    if (shimmerStyleInjectedRef.current) return
-    const styleEl = document.createElement('style')
-    styleEl.textContent = `
-      @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
-      .animate-shimmer { animation: shimmer 2s infinite; }
-    `
-    document.head.appendChild(styleEl)
-    shimmerStyleInjectedRef.current = true
-    return () => {
-      if (styleEl && styleEl.parentNode) {
-        styleEl.parentNode.removeChild(styleEl)
+    let animationFrameId: number
+    let width = 0
+    let height = 0
+
+    interface Node {
+      x: number
+      y: number
+      vx: number
+      vy: number
+      radius: number
+      pulse: number
+    }
+
+    const nodes: Node[] = []
+    const NODE_COUNT = 34
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect()
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      width = rect.width
+      height = rect.height
+      canvas.width = width * dpr
+      canvas.height = height * dpr
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+
+    resize()
+    window.addEventListener('resize', resize)
+
+    for (let i = 0; i < NODE_COUNT; i++) {
+      nodes.push({
+        x: Math.random() * (width || 600),
+        y: Math.random() * (height || 400),
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        radius: 1.8 + Math.random() * 2,
+        pulse: Math.random() * Math.PI * 2,
+      })
+    }
+
+    const render = () => {
+      ctx.clearRect(0, 0, width, height)
+
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i]
+        a.x += a.vx
+        a.y += a.vy
+        a.pulse += 0.025
+
+        if (a.x < 16 || a.x > width - 16) a.vx *= -1
+        if (a.y < 16 || a.y > height - 16) a.vy *= -1
+
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j]
+          const dx = a.x - b.x
+          const dy = a.y - b.y
+          const dist = Math.sqrt(dx * dx + dy * dy)
+          if (dist < 135) {
+            const alpha = (1 - dist / 135) * 0.18
+            ctx.strokeStyle = `rgba(8, 5, 3, ${alpha})`
+            ctx.lineWidth = 1
+            ctx.beginPath()
+            ctx.moveTo(a.x, a.y)
+            ctx.lineTo(b.x, b.y)
+            ctx.stroke()
+          }
+        }
       }
+
+      for (const node of nodes) {
+        const glow = 0.35 + Math.sin(node.pulse) * 0.25
+        ctx.fillStyle = `rgba(8, 5, 3, ${glow})`
+        ctx.beginPath()
+        ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2)
+        ctx.fill()
+      }
+
+      animationFrameId = requestAnimationFrame(render)
+    }
+
+    render()
+
+    return () => {
+      cancelAnimationFrame(animationFrameId)
+      window.removeEventListener('resize', resize)
     }
   }, [])
 
-  const handleLogin = () => {
-    navigate('/login')
+  return <canvas ref={canvasRef} className="w-full h-full block" />
+}
+
+export default function LandingPage() {
+  const navigate = useNavigate()
+  const { isAuthenticated } = useAuth()
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    document.title = 'FLOW — Engineering Workflows, Orchestrated by AI'
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    window.addEventListener('scroll', onScroll)
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  const handlePrimaryCTA = () => {
+    navigate(isAuthenticated ? '/dashboard' : '/login')
   }
 
-  const integrations = [
-    { name: 'GitHub', iconSrc: githubIcon, color: 'from-gray-600 to-gray-800', invertInDark: true },
-    { name: 'Jira', iconSrc: jiraIcon, color: 'from-blue-500 to-blue-700' },
-    { name: 'Confluence', iconSrc: confluenceIcon, color: 'from-blue-600 to-blue-800' },
-    { name: 'Slack', iconSrc: slackIcon, color: 'from-purple-500 to-purple-700' },
-  ]
-
-  const features = [
-    {
-      icon: Search,
-      title: 'Unified Search',
-      description:
-        'Search across all your tools in one place. No more switching between tabs or apps.',
-    },
-    {
-      icon: Zap,
-      title: 'AI-Powered Insights',
-      description:
-        'Get intelligent answers powered by GenAI. Ask questions in natural language.',
-    },
-    {
-      icon: Shield,
-      title: 'Secure & Private',
-      description:
-        'Your data stays yours. Enterprise-grade security with end-to-end encryption.',
-    },
-  ]
-
-  const useCases = [
-    {
-      title: 'Onboard New Engineers',
-      description:
-        'Cut onboarding time by 50% with instant access to all documentation and code history.',
-    },
-    {
-      title: 'Resolve Incidents Faster',
-      description:
-        'Find relevant runbooks, past incidents, and code changes in seconds during outages.',
-    },
-    {
-      title: 'Answer Customer Questions',
-      description:
-        'Quickly locate relevant documentation, tickets, and discussions to support customers.',
-    },
-  ]
+  const scrollToSection = (id: string) => {
+    setMobileMenuOpen(false)
+    const el = document.getElementById(id)
+    if (el) el.scrollIntoView({ behavior: 'smooth' })
+  }
 
   return (
-    <div
-      className={`landing-reset min-h-screen transition-colors duration-300 ${darkMode ? 'bg-slate-950' : 'bg-white'} relative overflow-hidden`}
-    >
-      {/* Animated Background Elements */}
-      <div className="fixed inset-0 pointer-events-none z-0" style={{ overflow: 'hidden' }}>
-        {/* Gradient Orbs */}
-        <div
-          className={`absolute top-0 right-0 w-[500px] h-[500px] rounded-full blur-[120px] opacity-30 ${
-            darkMode ? 'bg-violet-500' : 'bg-violet-300'
-          } animate-pulse`}
-          style={{ animationDuration: '8s' }}
-        ></div>
-        <div
-          className={`absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full blur-[100px] opacity-20 ${
-            darkMode ? 'bg-purple-500' : 'bg-purple-300'
-          } animate-pulse`}
-          style={{ animationDuration: '6s', animationDelay: '2s' }}
-        ></div>
-        <div
-          className={`absolute top-1/2 left-1/2 w-[300px] h-[300px] rounded-full blur-[90px] opacity-10 ${
-            darkMode ? 'bg-blue-500' : 'bg-blue-300'
-          } animate-pulse`}
-          style={{ animationDuration: '10s', animationDelay: '4s' }}
-        ></div>
-
-        {/* Grid Pattern */}
-        <div
-          className={`absolute inset-0 ${darkMode ? 'opacity-[0.03]' : 'opacity-[0.02]'}`}
-          style={{ 
-            backgroundImage: `linear-gradient(${darkMode ? '#fff' : '#000'} 1px, transparent 1px), linear-gradient(90deg, ${
-              darkMode ? '#fff' : '#000'
-            } 1px, transparent 1px)`,
-            backgroundSize: '50px 50px',
-            backgroundRepeat: 'repeat',
-            backgroundPosition: 'center center'
-          }}
-        ></div>
-      </div>
-      {/* Navigation */}
-      <nav
-        className={`fixed top-0 left-0 right-0 z-50 backdrop-blur-xl transition-all ${
-          darkMode ? 'bg-slate-950/60' : 'bg-white/60'
+    <div className="landing-reset min-h-screen bg-background text-foreground noise-overlay overflow-x-hidden">
+      {/* Header */}
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          scrolled
+            ? 'bg-background/85 backdrop-blur-md border-b border-foreground/10'
+            : 'bg-transparent'
         }`}
-        style={{ WebkitMaskImage: 'linear-gradient(to bottom, black 65%, transparent 100%)', maskImage: 'linear-gradient(to bottom, black 65%, transparent 100%)' }}
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-12" style={{ position: 'relative' }}>
-          <div className="flex items-center justify-between">
-            {/* Logo */}
-            <button 
-              onClick={() => navigate('/')}
-              className="flex items-center gap-3 group cursor-pointer text-left"
-            >
-              <div className="relative">
-            <img 
-              src={brydgeLogo}
-                  alt="Brydge"
-                  className="w-9 h-9 transition-transform group-hover:scale-110"
-            />
-                <div className="absolute inset-0 bg-violet-500 rounded-lg blur-xl opacity-0 group-hover:opacity-30 transition-opacity"></div>
-          </div>
-          <div>
-                <h1
-                  className={`text-lg font-bold transition-colors ${
-                    darkMode ? 'text-white group-hover:text-violet-400' : 'text-slate-900 group-hover:text-violet-600'
-                  }`}
-                >
-              Brydge
-                </h1>
-                <p className={`text-xs ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>AI Knowledge Hub</p>
-              </div>
-            </button>
+        <nav className="max-w-[1360px] mx-auto px-6 lg:px-10 h-20 flex items-center justify-between">
+          <a href="#" className="flex items-center gap-2.5 group">
+            <FlowLogo className="w-7 h-7 text-foreground transition-transform duration-300 group-hover:scale-105" />
+            <span className="font-display text-2xl tracking-tight">FLOW</span>
+            <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground border border-foreground/15 rounded px-1.5 py-0.5">
+              v2.0
+            </span>
+          </a>
 
-            {/* Right Actions */}
-            <div className="flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-10">
+            {[
+              { label: 'Features', id: 'features' },
+              { label: 'Orchestration', id: 'orchestration' },
+              { label: 'Integrations', id: 'integrations' },
+              { label: 'Agents', id: 'agents' },
+              { label: 'Preview', id: 'preview' },
+            ].map((item) => (
               <button
-                onClick={toggleDarkMode}
-                className={`p-2 rounded-lg transition-all relative overflow-hidden group ${
-                  darkMode ? 'hover:bg-slate-800 text-slate-400' : 'hover:bg-slate-100 text-slate-600'
-                }`}
+                key={item.id}
+                onClick={() => scrollToSection(item.id)}
+                className="text-sm text-foreground/70 hover:text-foreground transition-colors relative group cursor-pointer"
               >
-                <div className="absolute inset-0 bg-gradient-to-r from-violet-500/0 via-violet-500/10 to-violet-500/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
-                {darkMode ? (
-                  <Sun className="w-5 h-5 relative z-10 group-hover:text-yellow-400 transition-colors" />
-                ) : (
-                  <Moon className="w-5 h-5 relative z-10 group-hover:text-slate-900 transition-colors" />
-                )}
+                {item.label}
+                <span className="absolute -bottom-1 left-0 w-0 h-px bg-foreground transition-all duration-300 group-hover:w-full" />
+              </button>
+            ))}
+          </div>
+
+          <div className="hidden md:flex items-center gap-4">
+            <button
+              onClick={() => navigate('/login')}
+              className="text-sm text-foreground/75 hover:text-foreground transition-colors cursor-pointer"
+            >
+              {isAuthenticated ? 'Dashboard' : 'Sign in'}
+            </button>
+            <button
+              onClick={handlePrimaryCTA}
+              className="inline-flex items-center gap-2 bg-foreground text-background hover:bg-foreground/90 text-sm font-medium px-5 py-2.5 rounded-full transition-all cursor-pointer"
+            >
+              Get Started
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <button
+            className="md:hidden p-2 text-foreground"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle navigation"
+          >
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </nav>
+
+        {/* Mobile Menu */}
+        {mobileMenuOpen && (
+          <div className="md:hidden bg-background border-b border-foreground/10 px-6 py-6 space-y-4">
+            {[
+              { label: 'Features', id: 'features' },
+              { label: 'Orchestration', id: 'orchestration' },
+              { label: 'Integrations', id: 'integrations' },
+              { label: 'Agents', id: 'agents' },
+              { label: 'Preview', id: 'preview' },
+            ].map((item) => (
+              <button
+                key={item.id}
+                onClick={() => scrollToSection(item.id)}
+                className="block w-full text-left font-display text-2xl text-foreground/85 hover:text-foreground py-1"
+              >
+                {item.label}
+              </button>
+            ))}
+            <div className="pt-4 border-t border-foreground/10 flex items-center gap-3">
+              <button
+                onClick={() => navigate('/login')}
+                className="px-4 py-2.5 rounded-full border border-foreground/20 text-sm font-medium"
+              >
+                Sign in
               </button>
               <button
-                onClick={handleLogin}
-                className="relative px-6 py-2 rounded-lg font-medium transition-all text-white shadow-lg hover:shadow-xl overflow-hidden group"
+                onClick={handlePrimaryCTA}
+                className="flex-1 px-5 py-2.5 rounded-full bg-foreground text-background text-sm font-medium"
               >
-                <div className="absolute inset-0 bg-gradient-to-r from-violet-500 to-purple-600"></div>
-                <div className="absolute inset-0 bg-gradient-to-r from-violet-600 to-purple-700 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
-                <span className="relative z-10">Sign In</span>
+                Get Started
               </button>
             </div>
           </div>
-        </div>
-      </nav>
+        )}
+      </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden !pt-28 md:!pt-32 !pb-16 md:!pb-20 px-4 sm:px-6">
-        <div className="relative z-10 max-w-7xl mx-auto px-4">
-          <div className="text-center max-w-4xl mx-auto relative z-10">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-violet-500/10 to-purple-500/10 border border-violet-500/20 mb-8 hover:border-violet-500/40 transition-all cursor-pointer group">
-              <Sparkles className="w-4 h-4 text-violet-400 group-hover:rotate-12 transition-transform" />
-              <span className={`text-sm font-medium ${darkMode ? 'text-violet-300' : 'text-violet-600'}`}>
-                AI-Powered Knowledge Search
-              </span>
-            </div>
-
-            <h1
-              className={`!text-4xl md:!text-5xl font-bold !mb-4 leading-tight ${
-                darkMode
-                  ? 'bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent'
-                  : 'bg-gradient-to-r from-slate-900 via-violet-600 to-purple-600 bg-clip-text text-transparent'
-              }`}
-            >
-              Your entire knowledge base,
-              <br />
-              right at your fingertips
-            </h1>
-
-            <p className={`!text-base md:!text-lg !mb-6 md:!mb-8 leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-              Brydge connects your GitHub, Jira, Confluence, and Slack into a unified AI knowledge hub.
-              <br />
-              Ask questions in natural language and get instant answers from across all your tools.
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-              <button
-                onClick={handleLogin}
-                style={{ paddingLeft: '2.25rem', paddingRight: '2.25rem', paddingTop: '1rem', paddingBottom: '1rem' }}
-                className="group relative rounded-xl font-semibold text-base md:text-lg transition-all text-white shadow-xl hover:shadow-2xl overflow-hidden"
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-violet-500 to-purple-600"></div>
-                <div className="absolute inset-0 bg-gradient-to-r from-violet-600 to-purple-700 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
-                <div className="relative z-10 flex items-center gap-2">
-                  Get Started
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </button>
-              <button
-                style={{ paddingLeft: '2.25rem', paddingRight: '2.25rem', paddingTop: '1rem', paddingBottom: '1rem' }}
-                className={`relative rounded-xl font-semibold text-base md:text-lg transition-all border overflow-hidden group ${
-                  darkMode ? 'border-slate-700 text-white hover:border-violet-500' : 'border-slate-300 text-slate-900 hover:border-violet-500'
-                }`}
-              >
-                <div
-                  className={`absolute inset-0 ${darkMode ? 'bg-slate-800' : 'bg-slate-50'} translate-y-full group-hover:translate-y-0 transition-transform duration-300`}
-                ></div>
-                <span className="relative z-10">Get a Demo</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Hero Visual - Animated Search Demo */}
-          <div className="!mt-8 md:!mt-10 w-full flex justify-center relative">
-            <div className="max-w-3xl w-full">
-            <div
-              className={`relative rounded-2xl border overflow-hidden shadow-2xl ${
-                darkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-slate-200'
-              }`}
-            >
-              {/* Mock Browser Chrome */}
-              <div
-                className={`flex items-center gap-2 px-4 py-3 border-b ${
-                  darkMode ? 'border-slate-800 bg-slate-900/80' : 'border-slate-200 bg-slate-50'
-                }`}
-              >
-                <div className="flex gap-2">
-                  <div className="w-3 h-3 rounded-full bg-red-500"></div>
-                  <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
-                  <div className="w-3 h-3 rounded-full bg-green-500"></div>
-                </div>
-                <div
-                  className={`flex-1 mx-4 px-3 py-1 rounded text-xs ${
-                    darkMode ? 'bg-slate-800 text-slate-500' : 'bg-white text-slate-400'
-                  }`}
-                >
-                  brydge.ai
-                </div>
+      <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-28 border-b border-foreground/10">
+        <div className="max-w-[1360px] mx-auto px-6 lg:px-10">
+          <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+            <div className="lg:col-span-7 space-y-8">
+              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-secondary border border-foreground/10">
+                <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
+                <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                  AI Engineering Workflow Platform
+                </span>
               </div>
 
-              {/* Mock Search Interface */}
-              <div className="p-6 md:p-7">
-                <div
-                  className={`relative rounded-xl border overflow-hidden ${
-                    darkMode ? 'bg-slate-800 border-slate-700' : 'bg-slate-50 border-slate-200'
-                  }`}
+              <h1 className="font-display text-5xl sm:text-7xl lg:text-[5.25rem] leading-[0.98] tracking-tight text-foreground">
+                Engineering workflows.{' '}
+                <span className="italic text-muted-foreground">Orchestrated by AI.</span>
+              </h1>
+
+              <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl leading-relaxed">
+                Connect your tools, coordinate intelligent agents, and move engineering work
+                forward — all through one unified platform.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-4 pt-2">
+                <button
+                  onClick={handlePrimaryCTA}
+                  className="inline-flex items-center gap-2.5 bg-foreground text-background hover:bg-foreground/90 px-7 py-3.5 rounded-full text-sm font-medium transition-all shadow-sm cursor-pointer"
                 >
-                  <div className="flex items-center gap-3 px-6 py-4">
-                    <Search className={`w-5 h-5 ${darkMode ? 'text-slate-500' : 'text-slate-400'}`} />
-                    <div className={`flex-1 text-base ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>
-                      <span className="animate-pulse">How do I deploy the authentication service?</span>
-                    </div>
+                  Get Started
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => scrollToSection('preview')}
+                  className="inline-flex items-center gap-2 bg-card hover:bg-secondary text-foreground border border-foreground/15 px-7 py-3.5 rounded-full text-sm font-medium transition-all cursor-pointer"
+                >
+                  Explore Platform
+                  <ArrowUpRight className="w-4 h-4 text-muted-foreground" />
+                </button>
+              </div>
+
+              {/* Hero Metrics Strip */}
+              <div className="grid grid-cols-3 gap-6 pt-8 border-t border-foreground/10 max-w-xl">
+                <div>
+                  <div className="font-display text-3xl sm:text-4xl text-foreground">4 Tools</div>
+                  <div className="font-mono text-xs text-muted-foreground mt-1">
+                    Slack · Jira · GitHub · Docs
                   </div>
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-violet-500/10 to-transparent animate-shimmer"></div>
+                </div>
+                <div>
+                  <div className="font-display text-3xl sm:text-4xl text-foreground">Real-time</div>
+                  <div className="font-mono text-xs text-muted-foreground mt-1">
+                    Supabase Sync & Auth
+                  </div>
+                </div>
+                <div>
+                  <div className="font-display text-3xl sm:text-4xl text-foreground">Multi-Agent</div>
+                  <div className="font-mono text-xs text-muted-foreground mt-1">
+                    Triage · Context · Actions
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Animated AI Orchestration Visual */}
+            <div className="lg:col-span-5">
+              <div className="relative rounded-2xl border border-foreground/12 bg-card shadow-[0_24px_60px_-24px_rgba(8,5,3,0.12)] overflow-hidden p-6">
+                <div className="absolute inset-0 opacity-75 pointer-events-none">
+                  <OrchestrationCanvas />
                 </div>
 
-                {/* Mock Results */}
-                <div className="mt-6 space-y-4">
-                  {[
-                    { icon: Github, title: 'README.md - auth-service', source: 'GitHub', color: 'gray' },
-                    { icon: FileText, title: 'Deployment Guide', source: 'Confluence', color: 'blue' },
-                    { icon: MessageSquare, title: '#engineering - deployment discussion', source: 'Slack', color: 'purple' },
-                  ].map((result, i) => {
-                    const Icon = result.icon
-                    const bgColor =
-                      result.color === 'gray'
-                        ? 'from-gray-600 to-gray-800'
-                        : result.color === 'blue'
-                        ? 'from-blue-500 to-blue-700'
-                        : 'from-purple-500 to-purple-700'
-                    return (
-                      <div
-                        key={i}
-                        className={`rounded-lg border transition-all hover:scale-[1.01] cursor-pointer ${
-                          darkMode
-                            ? 'bg-slate-900/50 border-slate-800 hover:border-violet-500/50'
-                            : 'bg-white border-slate-200 hover:border-violet-500/50'
-                        }`}
-                        style={{ animationDelay: `${i * 0.1}s`, padding: '1rem' }}
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className={`w-10 h-10 rounded-lg flex items-center justify-center bg-gradient-to-br ${bgColor}`}>
-                            <Icon className="w-5 h-5 text-white" />
+                <div className="relative z-10 space-y-4">
+                  <div className="flex items-center justify-between border-b border-foreground/10 pb-3">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse" />
+                      <span className="font-mono text-xs uppercase tracking-wider text-foreground">
+                        Orchestrator Active
+                      </span>
+                    </div>
+                    <span className="font-mono text-[11px] text-muted-foreground">
+                      flow.engine / live
+                    </span>
+                  </div>
+
+                  {/* Agent Node Cards */}
+                  <div className="space-y-3">
+                    <div className="rounded-xl bg-background/90 backdrop-blur border border-foreground/10 p-3.5 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center">
+                          <SlackIcon className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <div className="text-sm font-medium">Slack Context Agent</div>
+                          <div className="font-mono text-[11px] text-muted-foreground">
+                            Indexed #eng-incidents · 18 threads
                           </div>
-                          <div className="flex-1">
-                            <div className={`font-medium ${darkMode ? 'text-white' : 'text-slate-900'}`}>{result.title}</div>
-                            <div className={`text-sm ${darkMode ? 'text-slate-500' : 'text-slate-500'}`}>{result.source}</div>
-                          </div>
-                          <ChevronRight className={`w-5 h-5 ${darkMode ? 'text-slate-600' : 'text-slate-400'}`} />
                         </div>
                       </div>
-                    )
-                  })}
+                      <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-600/20">
+                        Synced
+                      </span>
+                    </div>
+
+                    <div className="rounded-xl bg-background/90 backdrop-blur border border-foreground/10 p-3.5 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center">
+                          <JiraIcon className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <div className="text-sm font-medium">Jira Triage Agent</div>
+                          <div className="font-mono text-[11px] text-muted-foreground">
+                            Linked FLOW-142 → PR #89
+                          </div>
+                        </div>
+                      </div>
+                      <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-800 border border-amber-600/20">
+                        Running
+                      </span>
+                    </div>
+
+                    <div className="rounded-xl bg-background/90 backdrop-blur border border-foreground/10 p-3.5 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-lg bg-secondary flex items-center justify-center">
+                          <GitHubIcon className="w-5 h-5 text-foreground" />
+                        </div>
+                        <div>
+                          <div className="text-sm font-medium">Execution & Digest Agent</div>
+                          <div className="font-mono text-[11px] text-muted-foreground">
+                            3 action items surfaced
+                          </div>
+                        </div>
+                      </div>
+                      <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-secondary text-foreground border border-foreground/15">
+                        Ready
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 flex items-center justify-between text-xs text-muted-foreground font-mono">
+                    <span>Supabase Realtime Stream</span>
+                    <span>&lt;45ms latency</span>
+                  </div>
                 </div>
               </div>
-
-              {/* Glow Effect */}
-              <div className="absolute -inset-0.5 bg-gradient-to-r from-violet-500 to-purple-600 opacity-20 blur-2xl -z-10"></div>
             </div>
           </div>
         </div>
-
-          {/* Integrations Preview */}
-          <div className="!mt-8 md:!mt-10 flex flex-wrap items-center justify-center gap-4 md:gap-5">
-            <span className={`text-sm font-medium ${darkMode ? 'text-slate-500' : 'text-slate-600'}`}>INTEGRATES WITH</span>
-            {integrations.map((integration) => {
-              return (
-                <div
-                  key={integration.name}
-                  className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border transition-all hover:scale-[1.02] cursor-pointer group ${
-                    darkMode
-                      ? 'bg-slate-900 border-slate-800 hover:border-violet-500/50'
-                      : 'bg-white border-slate-200 hover:border-violet-500/50 shadow-sm'
-                  }`}
-                >
-                  <div
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center border ${
-                      darkMode ? 'bg-slate-700 border-slate-600/50' : 'bg-white border-slate-200'
-                    }`}
-                  >
-                    <img
-                      src={integration.iconSrc}
-                      alt={integration.name}
-                      className={`w-4.5 h-4.5 ${integration.invertInDark && darkMode ? 'invert' : ''}`}
-                    />
-                  </div>
-                  <span className={`font-medium ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-                    {integration.name}
-                  </span>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-        
       </section>
 
-      {/* Features Section */}
-      <section className={`relative !py-16 md:!py-20 px-4 sm:px-6`}>
-        <div className="relative max-w-7xl mx-auto px-4">
-          <div className="text-center mb-10 md:mb-12">
-            <h2 className={`text-3xl md:text-4xl font-bold mb-3 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-              Everything you need to work smarter
-            </h2>
-            <p className={`text-base md:text-lg ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Stop context switching. Start getting answers.</p>
-      </div>
-
-          <div className="grid md:grid-cols-3 gap-5 md:gap-6">
-            {features.map((feature, index) => {
-              const Icon = feature.icon
-              return (
-                <div
-                  key={index}
-                  className={`relative p-6 md:p-7 rounded-2xl border transition-all hover:scale-[1.01] cursor-pointer group ${
-              darkMode 
-                      ? 'bg-slate-900 border-slate-800 hover:border-violet-500/50'
-                      : 'bg-white border-slate-200 hover:border-violet-500/50 shadow-sm hover:shadow-lg'
-                  }`}
-                >
-                  <div className="absolute -inset-0.5 bg-gradient-to-r from-violet-500 to-purple-600 opacity-0 group-hover:opacity-20 blur-xl transition-opacity duration-500 rounded-2xl"></div>
-                  <div className="relative">
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-5 bg-gradient-to-br from-violet-500 to-purple-600 group-hover:scale-110 transition-transform duration-300`}>
-                      <Icon className="w-6 h-6 text-white" />
-                    </div>
-                    <h3 className={`text-xl md:text-2xl font-bold mb-2.5 ${darkMode ? 'text-white' : 'text-slate-900'}`}>{feature.title}</h3>
-                    <p className={`text-base md:text-lg ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>{feature.description}</p>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Use Cases Section */}
-      <section className="relative !py-16 md:!py-20 px-4 sm:px-6">
-        <div className="relative max-w-7xl mx-auto px-4">
-          <div className="text-center mb-10 md:mb-12">
-            <h2 className={`text-3xl md:text-4xl font-bold mb-3 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-              Built for engineering teams
-            </h2>
-            <p className={`text-base md:text-lg ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>Real problems, real solutions</p>
+      {/* Integration Showcase Strip (Slack & Jira Focus) */}
+      <section id="integrations" className="py-24 lg:py-32 border-b border-foreground/10">
+        <div className="max-w-[1360px] mx-auto px-6 lg:px-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-3">
+                Integrations
+              </p>
+              <h2 className="font-display text-4xl sm:text-5xl tracking-tight">
+                Works with the tools your engineering team runs on.
+              </h2>
+            </div>
+            <p className="text-muted-foreground max-w-md text-base">
+              Native OAuth connections for Slack, Jira, GitHub, and Confluence keep every ticket,
+              thread, and commit synchronized in real time.
+            </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-5 md:gap-6">
-            {useCases.map((useCase, index) => (
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              {
+                name: 'Slack',
+                role: 'Communication & Alerts',
+                detail:
+                  'Capture engineering decisions, incident threads, and action items directly from channels.',
+                icon: <SlackIcon className="w-6 h-6" />,
+                badge: 'Primary',
+              },
+              {
+                name: 'Jira',
+                role: 'Issue & Sprint Tracking',
+                detail:
+                  'Inspect blockers, sync ticket status, and connect sprint issues to live code changes.',
+                icon: <JiraIcon className="w-6 h-6" />,
+                badge: 'Primary',
+              },
+              {
+                name: 'GitHub',
+                role: 'Code & Pull Requests',
+                detail:
+                  'Correlate commits, pull requests, and repository history with team discussions.',
+                icon: <GitHubIcon className="w-6 h-6 text-foreground" />,
+                badge: 'Connected',
+              },
+              {
+                name: 'Confluence',
+                role: 'Engineering Docs',
+                detail:
+                  'Surface architecture specs, RFCs, and runbooks alongside active workflow runs.',
+                icon: <ConfluenceIcon className="w-6 h-6" />,
+                badge: 'Connected',
+              },
+            ].map((item) => (
               <div
-                key={index}
-                className={`relative px-6 md:px-7 py-8 md:py-10 rounded-xl border group hover:scale-[1.01] transition-all cursor-pointer ${
-                  darkMode
-                    ? 'bg-slate-900/50 border-slate-800 hover:border-violet-500/50'
-                    : 'bg-slate-50 border-slate-200 hover:border-violet-500/50'
-                }`}
+                key={item.name}
+                className="group rounded-2xl border border-foreground/10 bg-card p-6 hover:border-foreground/25 transition-all duration-300 flex flex-col justify-between"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-violet-500/0 to-purple-500/0 group-hover:from-violet-500/5 group-hover:to-purple-500/5 rounded-xl transition-all duration-300"></div>
-                <div className="relative">
-                  <div className="flex items-start gap-3 mb-3.5">
-                    <CheckCircle className="w-6 h-6 text-emerald-500 flex-shrink-0 mt-1 group-hover:scale-110 transition-transform" />
-                    <h3 className={`text-xl font-bold ${darkMode ? 'text-white' : 'text-slate-900'}`}>{useCase.title}</h3>
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="w-11 h-11 rounded-xl bg-secondary border border-foreground/10 flex items-center justify-center">
+                      {item.icon}
+                    </div>
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground px-2.5 py-1 rounded-full bg-secondary">
+                      {item.badge}
+                    </span>
                   </div>
-                  <p className={`text-base leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>{useCase.description}</p>
+                  <h3 className="text-lg font-semibold tracking-tight">{item.name}</h3>
+                  <p className="font-mono text-xs text-muted-foreground mt-0.5">{item.role}</p>
+                  <p className="text-sm text-muted-foreground mt-4 leading-relaxed">
+                    {item.detail}
+                  </p>
                 </div>
+                <button
+                  onClick={handlePrimaryCTA}
+                  className="mt-6 inline-flex items-center gap-1.5 text-xs font-medium text-foreground/80 group-hover:text-foreground cursor-pointer"
+                >
+                  Configure in FLOW <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className={`relative !py-16 md:!py-20 px-4 sm:px-6`}>
-        <div className="max-w-4xl mx-auto text-center relative">
-          <h2 className={`text-3xl md:text-4xl font-bold mb-4 ${darkMode ? 'text-white' : 'text-slate-900'}`}>
-            Ready to transform how your team finds information?
-          </h2>
-          <p className={`text-base md:text-lg mb-8 ${darkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-            Join teams elevating their productivity with effortless access to knowledge
-          </p>
-            <button
-              onClick={handleLogin}
-            className="group relative px-8 py-4 rounded-xl font-semibold text-base md:text-lg transition-all text-white shadow-xl hover:shadow-2xl overflow-hidden"
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-violet-500 to-purple-600"></div>
-            <div className="absolute inset-0 bg-gradient-to-r from-violet-600 to-purple-700 translate-x-[-100%] group-hover:translate-x-0 transition-transform duration-500"></div>
-            <div className="relative z-10 flex items-center justify-center gap-2">
-              Request a Demo
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </div>
-          </button>
+      {/* Capabilities / Features */}
+      <section id="features" className="py-24 lg:py-32">
+        <div className="max-w-[1360px] mx-auto px-6 lg:px-10">
+          <div className="max-w-2xl mb-16">
+            <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-3">
+              Capabilities
+            </p>
+            <h2 className="font-display text-4xl sm:text-5xl tracking-tight">
+              Everything you need to orchestrate engineering execution.
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              {
+                icon: Workflow,
+                title: 'Unified Workflow Digest',
+                description:
+                  'Automatically synthesize daily engineering activity across Slack, Jira, GitHub, and Confluence into a single actionable brief.',
+              },
+              {
+                icon: Bot,
+                title: 'Specialized AI Agents',
+                description:
+                  'Coordinate purpose-built agents for Jira triage, Slack summarization, repository search, and cross-tool reasoning.',
+              },
+              {
+                icon: ShieldCheck,
+                title: 'Supabase PostgreSQL & Auth',
+                description:
+                  'Backed by Supabase PostgreSQL, Auth, and Realtime so workflow state, team sessions, and sync progress stay live.',
+              },
+            ].map((feature) => {
+              const Icon = feature.icon
+              return (
+                <div
+                  key={feature.title}
+                  className="rounded-2xl border border-foreground/10 bg-card p-8 hover:shadow-sm transition-all"
+                >
+                  <div className="w-11 h-11 rounded-xl bg-secondary border border-foreground/10 flex items-center justify-center mb-6">
+                    <Icon className="w-5 h-5 text-foreground" />
+                  </div>
+                  <h3 className="text-xl font-semibold tracking-tight mb-3">{feature.title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {feature.description}
+                  </p>
+                </div>
+              )
+            })}
+          </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className={`relative py-10 md:py-12 px-4 sm:px-6 border-t ${darkMode ? 'border-slate-800' : 'border-slate-200'}`}>
-        <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6">
-            <button 
-              onClick={() => navigate('/')}
-              className="flex items-center gap-3 group cursor-pointer text-left"
-            >
-              <div className="relative">
-                <img src={brydgeLogo} alt="Brydge" className="w-8 h-8 transition-transform group-hover:scale-110" />
-                <div className="absolute inset-0 bg-violet-500 rounded-lg blur-lg opacity-0 group-hover:opacity-30 transition-opacity"></div>
+      {/* High-Contrast Dark Orchestration Section (Signature Optimus Section) */}
+      <section id="orchestration" className="py-24 lg:py-32 bg-foreground text-background">
+        <div className="max-w-[1360px] mx-auto px-6 lg:px-10">
+          <div className="grid lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-6 space-y-8">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-widest text-background/60 mb-3">
+                  Orchestration
+                </p>
+                <h2 className="font-display text-4xl sm:text-6xl tracking-tight leading-[1.02]">
+                  Three steps. <span className="italic text-background/70">Zero context switching.</span>
+                </h2>
               </div>
-              <span
-                className={`text-sm transition-colors ${darkMode ? 'text-slate-400 group-hover:text-violet-400' : 'text-slate-600 group-hover:text-violet-600'}`}
-              >
-                © 2025 Brydge. All rights reserved.
-              </span>
+
+              <div className="space-y-6 pt-2">
+                {[
+                  {
+                    step: '01',
+                    title: 'Connect Slack, Jira, and GitHub',
+                    desc: 'Authenticate your workspace tools via OAuth and index live engineering context.',
+                  },
+                  {
+                    step: '02',
+                    title: 'Coordinate intelligent agents',
+                    desc: 'FLOW agents cross-reference tickets, threads, and PRs to surface blockers and next actions.',
+                  },
+                  {
+                    step: '03',
+                    title: 'Ship with real-time visibility',
+                    desc: 'Track agent execution status, sync progress, and team digests from one unified console.',
+                  },
+                ].map((item) => (
+                  <div key={item.step} className="flex gap-5 border-t border-background/15 pt-5">
+                    <span className="font-mono text-xs text-background/60 pt-1">{item.step}</span>
+                    <div>
+                      <h3 className="text-lg font-medium">{item.title}</h3>
+                      <p className="text-sm text-background/70 mt-1 leading-relaxed">{item.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="rounded-2xl border border-background/15 bg-background/5 p-6 font-mono text-xs space-y-4">
+                <div className="flex items-center justify-between border-b border-background/15 pb-3 text-background/70">
+                  <span className="flex items-center gap-2">
+                    <Terminal className="w-4 h-4" />
+                    flow.orchestrator.ts
+                  </span>
+                  <span>active</span>
+                </div>
+                <pre className="text-background/90 overflow-x-auto leading-relaxed">
+{`const workflow = await flow.orchestrate({
+  sources: ["slack", "jira", "github"],
+  agents: ["triage-agent", "context-rag", "action-planner"],
+  realtime: supabase.channel("flow-executions"),
+});
+
+// Output:
+// ✓ Slack #eng-platform: 14 messages correlated
+// ✓ Jira FLOW-204: blocker linked to PR #118
+// ✓ Digest & Action Items synced to Dashboard`}
+                </pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Agent Experience Section */}
+      <section id="agents" className="py-24 lg:py-32 border-b border-foreground/10">
+        <div className="max-w-[1360px] mx-auto px-6 lg:px-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-3">
+                Agent Experience
+              </p>
+              <h2 className="font-display text-4xl sm:text-5xl tracking-tight">
+                Transparent execution, from prompt to resolution.
+              </h2>
+            </div>
+            <button
+              onClick={handlePrimaryCTA}
+              className="inline-flex items-center gap-2 text-sm font-medium border border-foreground/15 rounded-full px-5 py-2.5 hover:bg-secondary transition-colors cursor-pointer self-start"
+            >
+              Open Agent Console <ArrowRight className="w-4 h-4" />
             </button>
-            <div className="flex items-center gap-6">
-              <button className={`relative text-sm transition-colors group ${darkMode ? 'text-slate-400 hover:text-violet-400' : 'text-slate-600 hover:text-violet-600'}`}>
-                <span className="relative z-10">Privacy Policy</span>
-                <div
-                  className={`absolute bottom-0 left-0 right-0 h-0.5 ${darkMode ? 'bg-violet-400' : 'bg-violet-600'} scale-x-0 group-hover:scale-x-100 transition-transform origin-left`}
-                ></div>
-              </button>
-              <button className={`relative text-sm transition-colors group ${darkMode ? 'text-slate-400 hover:text-violet-400' : 'text-slate-600 hover:text-violet-600'}`}>
-                <span className="relative z-10">Terms of Service</span>
-                <div
-                  className={`absolute bottom-0 left-0 right-0 h-0.5 ${darkMode ? 'bg-violet-400' : 'bg-violet-600'} scale-x-0 group-hover:scale-x-100 transition-transform origin-left`}
-                ></div>
-              </button>
-              <button className={`relative text-sm transition-colors group ${darkMode ? 'text-slate-400 hover:text-violet-400' : 'text-slate-600 hover:text-violet-600'}`}>
-                <span className="relative z-10">Contact</span>
-                <div
-                  className={`absolute bottom-0 left-0 right-0 h-0.5 ${darkMode ? 'bg-violet-400' : 'bg-violet-600'} scale-x-0 group-hover:scale-x-100 transition-transform origin-left`}
-                ></div>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              {
+                name: 'Orchestrator Agent',
+                role: 'Workflow Planning & Routing',
+                status: 'Active',
+                progress: 92,
+                result: 'Routes queries across Slack, Jira, GitHub & Confluence.',
+              },
+              {
+                name: 'Jira & Sprint Agent',
+                role: 'Ticket Triage & Blocker Detection',
+                status: 'Synced',
+                progress: 100,
+                result: 'Identifies overdue issues and links related PRs.',
+              },
+              {
+                name: 'Slack Context Agent',
+                role: 'Thread Synthesis & Action Items',
+                status: 'Streaming',
+                progress: 78,
+                result: 'Extracts decisions and urgent follow-ups in real time.',
+              },
+            ].map((agent) => (
+              <div
+                key={agent.name}
+                className="rounded-2xl border border-foreground/10 bg-card p-6 space-y-5"
+              >
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h3 className="text-base font-semibold">{agent.name}</h3>
+                    <p className="font-mono text-xs text-muted-foreground mt-0.5">{agent.role}</p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] px-2.5 py-1 rounded-full bg-secondary text-foreground">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
+                    {agent.status}
+                  </span>
+                </div>
+
+                <div>
+                  <div className="flex justify-between font-mono text-[11px] text-muted-foreground mb-1.5">
+                    <span>Execution progress</span>
+                    <span>{agent.progress}%</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
+                    <div
+                      className="h-full bg-foreground rounded-full transition-all"
+                      style={{ width: `${agent.progress}%` }}
+                    />
+                  </div>
+                </div>
+
+                <p className="text-sm text-muted-foreground">{agent.result}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Product Dashboard Preview */}
+      <section id="preview" className="py-24 lg:py-32 border-b border-foreground/10">
+        <div className="max-w-[1360px] mx-auto px-6 lg:px-10">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-3">
+              Platform Preview
+            </p>
+            <h2 className="font-display text-4xl sm:text-5xl tracking-tight">
+              A calm, high-signal command center.
+            </h2>
+            <p className="text-muted-foreground mt-4">
+              Inspect live workflow digests, Slack and Jira connection health, and AI agent runs
+              in one cohesive workspace.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-foreground/15 bg-card shadow-[0_30px_80px_-30px_rgba(8,5,3,0.14)] overflow-hidden">
+            {/* Mock Window Chrome */}
+            <div className="px-5 py-3.5 border-b border-foreground/10 bg-secondary/50 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-foreground/20" />
+                <span className="w-2.5 h-2.5 rounded-full bg-foreground/20" />
+                <span className="w-2.5 h-2.5 rounded-full bg-foreground/20" />
+                <span className="font-mono text-xs text-muted-foreground ml-3">
+                  app.flow / dashboard
+                </span>
+              </div>
+              <span className="font-mono text-[11px] text-emerald-700 flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5" /> Connected to Supabase
+              </span>
+            </div>
+
+            <div className="p-6 lg:p-8 grid lg:grid-cols-12 gap-6 bg-background/60">
+              <div className="lg:col-span-3 space-y-2 border-r border-foreground/10 pr-4">
+                {['Overview', 'AI Agents & Chat', 'Integrations', 'Knowledge Search', 'Settings'].map(
+                  (nav, idx) => (
+                    <div
+                      key={nav}
+                      className={`px-3.5 py-2.5 rounded-xl text-sm font-medium ${
+                        idx === 0
+                          ? 'bg-foreground text-background'
+                          : 'text-muted-foreground hover:bg-secondary'
+                      }`}
+                    >
+                      {nav}
+                    </div>
+                  )
+                )}
+              </div>
+
+              <div className="lg:col-span-9 space-y-6">
+                <div className="grid sm:grid-cols-3 gap-4">
+                  <div className="rounded-xl border border-foreground/10 bg-card p-4">
+                    <div className="font-mono text-xs text-muted-foreground">Slack Status</div>
+                    <div className="flex items-center gap-2 mt-2 font-medium">
+                      <SlackIcon className="w-4 h-4" /> Connected & Synced
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-foreground/10 bg-card p-4">
+                    <div className="font-mono text-xs text-muted-foreground">Jira Status</div>
+                    <div className="flex items-center gap-2 mt-2 font-medium">
+                      <JiraIcon className="w-4 h-4" /> Active Sprint Synced
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-foreground/10 bg-card p-4">
+                    <div className="font-mono text-xs text-muted-foreground">Agents Online</div>
+                    <div className="flex items-center gap-2 mt-2 font-medium">
+                      <Sparkles className="w-4 h-4" /> 3 Orchestrators Ready
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="rounded-xl border border-foreground/10 bg-card p-5 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold">Workflow Digest</span>
+                      <Layers className="w-4 h-4 text-muted-foreground" />
+                    </div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      • PR #118 merged to main — Auth token refresh verified
+                    </p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      • #eng-ops resolved Redis latency spike with Jira FLOW-209
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-foreground/10 bg-card p-5 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold">Priority Actions</span>
+                      <Zap className="w-4 h-4 text-muted-foreground" />
+                    </div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      • Review Jira FLOW-214: OAuth callback timeout investigation
+                    </p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      • Approve deployment checklist in #release-v2
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Final CTA & Footer */}
+      <section className="py-24 lg:py-32">
+        <div className="max-w-[1360px] mx-auto px-6 lg:px-10 text-center space-y-6">
+          <h2 className="font-display text-4xl sm:text-6xl tracking-tight">
+            Ready to orchestrate your engineering flow?
+          </h2>
+          <p className="text-muted-foreground max-w-xl mx-auto">
+            Sign in to connect Slack, Jira, GitHub, and Confluence and start running AI-powered
+            engineering workflows.
+          </p>
+          <div className="pt-2">
+            <button
+              onClick={handlePrimaryCTA}
+              className="inline-flex items-center gap-2.5 bg-foreground text-background hover:bg-foreground/90 px-8 py-4 rounded-full text-sm font-medium transition-all cursor-pointer"
+            >
+              Get Started with FLOW
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>
-      </div>
+      </section>
+
+      <footer className="border-t border-foreground/10 py-12">
+        <div className="max-w-[1360px] mx-auto px-6 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <FlowLogo className="w-5 h-5 text-foreground" />
+            <span className="font-display text-xl">FLOW</span>
+            <span className="font-mono text-xs text-muted-foreground">
+              — AI Engineering Workflow Orchestration
+            </span>
+          </div>
+          <div className="flex items-center gap-6 font-mono text-xs text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <GitBranch className="w-3.5 h-3.5" /> Supabase PostgreSQL & Realtime
+            </span>
+            <span>© {new Date().getFullYear()} FLOW</span>
+          </div>
+        </div>
       </footer>
     </div>
   )
 }
-
-export default LandingPage
