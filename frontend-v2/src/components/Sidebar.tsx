@@ -59,7 +59,7 @@ export default function Sidebar({ isOpen, darkMode }: SidebarProps) {
         <div className={`p-3 rounded-lg ${darkMode ? 'bg-slate-800/40' : 'bg-slate-100'}`}>
           <div className="flex items-center gap-2 mb-2">
             <div className={`w-1.5 h-1.5 rounded-full ${darkMode ? 'bg-emerald-400' : 'bg-emerald-500'} animate-pulse`}></div>
-            <span className={`text-xs font-medium ${darkMode ? 'text-emerald-400' : 'text-emerald-600'}`}>4 Brydges Active</span>
+            <span className={`text-xs font-medium ${darkMode ? 'text-emerald-400' : 'text-emerald-600'}`}>4 Integrations Active</span>
           </div>
           <div className="flex gap-2">
             <div className={`w-6 h-6 rounded ${darkMode ? 'bg-slate-700' : 'bg-white'} flex items-center justify-center`}>

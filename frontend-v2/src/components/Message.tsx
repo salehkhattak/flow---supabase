@@ -4,7 +4,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { useTypingAnimation } from '../hooks/useTypingAnimation'
 import type { ChatMessage } from '../types/index'
-import brydgeLogo from '../assets/icons/brydge_logo.svg'
+import { FlowLogo } from './BrandIcons'
 
 interface MessageProps {
   message: ChatMessage
@@ -36,15 +36,9 @@ export default function Message({ message, darkMode, shouldAnimate = false, onAn
     <div className={`flex gap-4 ${isUser ? 'flex-row-reverse' : 'flex-row'}`} style={{ marginBottom: '1.5rem' }}>
       {/* Avatar - only show for assistant messages */}
       {!isUser && (
-        <div className="flex-shrink-0 w-10 h-10 flex items-center justify-center">
-          <div 
-            className="w-8 h-8 rounded-lg bg-gradient-to-r from-violet-500 to-purple-600 flex items-center justify-center"
-          >
-            <img 
-              src={brydgeLogo} 
-              alt="Brydge" 
-              className="w-6 h-6 invert"
-            />
+        <div className="flex-shrink-0 w-9 h-9 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-foreground text-background flex items-center justify-center">
+            <FlowLogo className="w-5 h-5" />
           </div>
         </div>
       )}
@@ -56,14 +50,10 @@ export default function Message({ message, darkMode, shouldAnimate = false, onAn
           <div 
             className={`rounded-2xl ${
               isUser 
-                ? 'bg-gradient-to-r from-violet-500 to-purple-600 text-white'
+                ? 'bg-foreground text-background'
                 : message.error
-                ? darkMode
-                  ? 'bg-red-900/20 border border-red-700 text-red-200'
-                  : 'bg-red-50 border border-red-200 text-red-800'
-                : darkMode
-                  ? 'text-slate-100'
-                  : 'text-slate-900'
+                ? 'bg-red-50 border border-red-200 text-red-800'
+                : 'text-foreground'
             }`}
             style={
               isUser 
