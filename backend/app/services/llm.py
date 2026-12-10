@@ -9,12 +9,12 @@ class LLMService:
     def __init__(self):
         if settings.LLM_PROVIDER == "nvidia":
             self.client = AsyncOpenAI(
-                api_key=settings.NVIDIA_API_KEY,
+                api_key=settings.NVIDIA_API_KEY or "not-configured",
                 base_url=settings.NVIDIA_BASE_URL,
             )
             self.model = settings.NVIDIA_MODEL
         else:  # openai
-            self.client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+            self.client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY or "not-configured")
             self.model = settings.OPENAI_MODEL
     
     async def generate_answer(

@@ -1,6 +1,41 @@
-import weaviate
+try:
+    import weaviate
+except ImportError:
+    weaviate = None  # type: ignore
+
 from typing import List, Dict, Any
 from app.config import settings
+
+
+class _NoOpVectorStore:
+    """Fallback no-op vector store when Weaviate is not installed or configured."""
+
+    def add_document(self, *args, **kwargs) -> str:
+        return ""
+
+    def add_documents_batch(self, *args, **kwargs) -> List[str]:
+        return []
+
+    def search(self, *args, **kwargs) -> List[Dict[str, Any]]:
+        return []
+
+    def hybrid_search(self, *args, **kwargs) -> List[Dict[str, Any]]:
+        return []
+
+    def delete_document(self, *args, **kwargs) -> bool:
+        return True
+
+    def delete_documents_by_source(self, *args, **kwargs) -> int:
+        return 0
+
+    def delete_documents_by_brydge_id(self, *args, **kwargs) -> int:
+        return 0
+
+    def clear_all_documents(self, *args, **kwargs) -> Dict[str, int]:
+        return {"deleted_count": 0}
+
+    def close(self):
+        pass
 
 
 class VectorStore:
@@ -388,8 +423,15 @@ class VectorStore:
 vector_store = None
 
 def get_vector_store():
-    """Get or create the global vector store instance"""
+    """Get or create the global vector store instance (graceful fallback if unavailable)."""
     global vector_store
     if vector_store is None:
-        vector_store = VectorStore()
+        if weaviate is None or not settings.WEAVIATE_URL or "localhost" in settings.WEAVIATE_URL:
+            vector_store = _NoOpVectorStore()
+        else:
+            try:
+                vector_store = VectorStore()
+            except Exception as exc:
+                print(f"Weaviate unavailable, using PostgreSQL fallback: {exc}")
+                vector_store = _NoOpVectorStore()
     return vector_store

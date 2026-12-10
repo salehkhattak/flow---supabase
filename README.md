@@ -112,3 +112,17 @@ cd backend
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
+
+13:25:01.943 
+13:25:01.946 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+13:25:01.947 
+- Using dynamic import() to code-split the application
+13:25:01.947 
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+13:25:01.947 
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+13:25:02.049 
+Error: [STATIC_BUILD_NO_OUT_DIR] No Output Directory named "dist" found after the Build completed. Configure the Output Directory in your Project Settings. Alternatively, configure vercel.json#outputDirectory.
+13:25:02.050 
+Learn More: https://vercel.link/missing-public-directory
