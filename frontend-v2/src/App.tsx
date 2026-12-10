@@ -67,10 +67,20 @@ function App() {
               </ProtectedRoute>
             } />
             
-            {/* Brydges page - Integration management (GitHub, Jira, etc.) */}
+            {/* Integrations page - Slack, Jira, GitHub, Confluence */}
             <Route path="/brydges" element={
               <ProtectedRoute>
                 <BrydgesPage />
+              </ProtectedRoute>
+            } />
+            <Route path="/integrations" element={
+              <ProtectedRoute>
+                <BrydgesPage />
+              </ProtectedRoute>
+            } />
+            <Route path="/agents" element={
+              <ProtectedRoute>
+                <ChatPage />
               </ProtectedRoute>
             } />
             
