@@ -60,6 +60,43 @@ Use [`render.yaml`](./render.yaml) (**New → Blueprint**) or create a **Web Ser
 | `GITHUB_CLIENT_ID` | GitHub OAuth App Client ID |
 | `GITHUB_CLIENT_SECRET` | GitHub OAuth App Client Secret |
 
+#### Quick Copy-Paste `.env` for Render
+
+```env
+PYTHON_VERSION=3.11.9
+ENVIRONMENT=production
+DEBUG=false
+SECRET_KEY=put-any-random-32-char-secret-here
+
+# Supabase (Copy IPv4 Session Pooler URI from Supabase -> Connect -> Session Pooler)
+DATABASE_URL=postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require
+
+# URLs
+FRONTEND_URL=https://your-frontend-url.vercel.app
+BACKEND_URL=https://your-render-service.onrender.com
+
+# AI Key ("nvidia" with NVIDIA_API_KEY, or "openai" with OPENAI_API_KEY)
+LLM_PROVIDER=nvidia
+NVIDIA_API_KEY=your_nvidia_key
+
+# Slack, Jira & GitHub Agents
+SLACK_CLIENT_ID=your_slack_client_id
+SLACK_CLIENT_SECRET=your_slack_client_secret
+SLACK_SIGNING_SECRET=your_slack_signing_secret
+JIRA_CLIENT_ID=your_jira_client_id
+JIRA_CLIENT_SECRET=your_jira_client_secret
+GITHUB_CLIENT_ID=your_github_client_id
+GITHUB_CLIENT_SECRET=your_github_client_secret
+```
+
+#### Frontend Environment Variables (`frontend-v2/.env` or Vercel)
+
+```env
+VITE_API_URL=https://your-render-service.onrender.com
+VITE_SUPABASE_URL=https://<project-ref>.supabase.co
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
+
 ---
 
 ## Local Development
