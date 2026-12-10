@@ -1,0 +1,56 @@
+# FastAPI and web framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-multipart==0.0.6
+pydantic==2.5.3
+pydantic-settings==2.1.0
+
+# Database
+sqlalchemy==2.0.25
+alembic==1.13.1
+psycopg2-binary==2.9.9
+asyncpg==0.29.0
+gunicorn==21.2.0
+
+# Redis and Celery
+redis==5.0.1
+celery==5.3.6
+
+# Vector Database
+weaviate-client==4.4.0
+
+# LLM and Embeddings
+openai==1.10.0
+anthropic==0.18.0
+# claude-agent-sdk  # TODO: Re-enable when Node.js buildpack is working
+tiktoken==0.5.2
+
+# HTTP clients
+httpx==0.26.0
+aiohttp==3.9.1
+
+# Authentication
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+python-dotenv==1.0.0
+
+# Data processing
+pandas==2.1.4
+numpy==1.26.3
+
+# Utilities
+python-dateutil==2.8.2
+PyYAML==6.0.1
+
+# Testing (optional, but recommended)
+pytest==7.4.4
+pytest-asyncio==0.23.3
+httpx==0.26.0
+
+# Code quality (optional)
+black==24.1.1
+flake8==7.0.0
+mypy==1.8.0
+
+email-validator==2.1.0

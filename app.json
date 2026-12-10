@@ -1,0 +1,103 @@
+{
+  "name": "brydge-ai-knowledge-hub",
+  "description": "AI-powered knowledge orchestration for engineering teams",
+  "repository": "https://github.com/your-username/brydge",
+  "logo": "https://raw.githubusercontent.com/your-username/brydge/main/frontend-v2/src/assets/icons/brydge_logo.svg",
+  "keywords": [
+    "ai",
+    "knowledge-management",
+    "fastapi",
+    "react",
+    "vector-search",
+    "rag"
+  ],
+  "stack": "container",
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "basic"
+    },
+    "worker": {
+      "quantity": 1,
+      "size": "basic"
+    }
+  },
+  "addons": [
+    {
+      "plan": "heroku-postgresql:essential-0"
+    },
+    {
+      "plan": "heroku-redis:mini"
+    }
+  ],
+  "env": {
+    "SECRET_KEY": {
+      "description": "Secret key for JWT tokens and encryption",
+      "generator": "secret"
+    },
+    "ENVIRONMENT": {
+      "description": "Application environment",
+      "value": "production"
+    },
+    "LLM_PROVIDER": {
+      "description": "LLM provider (nvidia or openai)",
+      "value": "nvidia"
+    },
+    "NVIDIA_API_KEY": {
+      "description": "NVIDIA API key for LLM services",
+      "required": true
+    },
+    "NVIDIA_BASE_URL": {
+      "description": "NVIDIA API base URL",
+      "value": "https://integrate.api.nvidia.com/v1"
+    },
+    "NVIDIA_MODEL": {
+      "description": "NVIDIA model to use",
+      "value": "nvidia/llama-3_3-nemotron-super-49b-v1_5"
+    },
+    "NVIDIA_EMBEDDING_MODEL": {
+      "description": "NVIDIA embedding model",
+      "value": "nvidia/nv-embedqa-e5-v5"
+    },
+    "GITHUB_CLIENT_ID": {
+      "description": "GitHub OAuth client ID",
+      "required": true
+    },
+    "GITHUB_CLIENT_SECRET": {
+      "description": "GitHub OAuth client secret",
+      "required": true
+    },
+    "SLACK_CLIENT_ID": {
+      "description": "Slack OAuth client ID",
+      "required": true
+    },
+    "SLACK_CLIENT_SECRET": {
+      "description": "Slack OAuth client secret",
+      "required": true
+    },
+    "SLACK_SIGNING_SECRET": {
+      "description": "Slack signing secret for webhook verification",
+      "required": false
+    },
+    "WEAVIATE_URL": {
+      "description": "Weaviate vector database URL",
+      "required": true
+    },
+    "FRONTEND_URL": {
+      "description": "Frontend application URL",
+      "required": true
+    },
+    "BACKEND_URL": {
+      "description": "Backend application URL",
+      "required": true
+    }
+  },
+  "buildpacks": [
+    {
+      "url": "heroku/nodejs"
+    },
+    {
+      "url": "heroku/python"
+    }
+  ]
+}

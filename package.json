@@ -1,0 +1,13 @@
+{
+  "name": "brydge-fullstack",
+  "version": "1.0.0",
+  "description": "Brydge AI Knowledge Hub - Full Stack Application",
+  "scripts": {
+    "build": "cd frontend-v2 && npm ci && npm run build",
+    "postinstall": "npm run build"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=8.0.0"
+  }
+}

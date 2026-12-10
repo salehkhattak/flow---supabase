@@ -1,0 +1,15 @@
+{
+  "name": "brydge-backend",
+  "version": "1.0.0",
+  "description": "Brydge AI Knowledge Hub - Backend Services",
+  "engines": {
+    "node": "18.x",
+    "npm": "8.x"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-code": "latest"
+  },
+  "scripts": {
+    "postinstall": "echo 'Claude CLI installed successfully'"
+  }
+}
