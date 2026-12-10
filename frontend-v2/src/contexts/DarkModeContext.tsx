@@ -27,17 +27,15 @@ interface DarkModeProviderProps {
 }
 
 export function DarkModeProvider({ children }: DarkModeProviderProps) {
-  // Initialize dark mode from localStorage or default to true
-  // This ensures the preference persists across browser sessions
+  // Initialize theme from localStorage or default to false (Optimus light theme)
   const [darkMode, setDarkModeState] = useState(() => {
-    const saved = localStorage.getItem('darkMode')
-    return saved ? JSON.parse(saved) : true
+    const saved = localStorage.getItem('flow_dark_mode')
+    return saved ? JSON.parse(saved) : false
   })
 
   // Update localStorage whenever darkMode changes and apply CSS classes
-  // This effect runs whenever the darkMode state changes
   useEffect(() => {
-    localStorage.setItem('darkMode', JSON.stringify(darkMode))
+    localStorage.setItem('flow_dark_mode', JSON.stringify(darkMode))
     
     // Apply dark mode class to document element for global CSS theming
     // Tailwind CSS uses the 'dark' class to apply dark mode styles

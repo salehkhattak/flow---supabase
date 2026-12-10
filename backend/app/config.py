@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     """Application settings"""
     
     # App settings
-    APP_NAME: str = "AI Knowledge Orchestration Platform"
+    APP_NAME: str = "FLOW — AI Engineering Workflow Orchestration"
     ENVIRONMENT: str = "development"
     DEBUG: bool = True
     SECRET_KEY: str = "your-secret-key-change-in-production"
