@@ -67,9 +67,9 @@ class Settings(BaseSettings):
     SLACK_CLIENT_SECRET: str = ""
     SLACK_SIGNING_SECRET: str = ""
     
-    # URLs
-    FRONTEND_URL: str = "https://brydge-7f8336bfba05.herokuapp.com"
-    BACKEND_URL: str = "https://brydge-7f8336bfba05.herokuapp.com"
+    # URLs (override on Render with your deployed URLs)
+    FRONTEND_URL: str = "http://localhost:5173"
+    BACKEND_URL: str = "http://localhost:8000"
     
     # CORS
     CORS_ORIGINS: List[str] = [
@@ -77,9 +77,7 @@ class Settings(BaseSettings):
         "http://localhost:5173",
         "http://localhost:3000",
         "http://127.0.0.1:8501",
-        "https://brydge.herokuapp.com",
-        "https://brydge-7f8336bfba05.herokuapp.com",
-        "https://*.herokuapp.com",  # Allow any Heroku subdomain
+        "http://127.0.0.1:5173",
     ]
     
     # JWT
@@ -102,6 +100,7 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         case_sensitive = True
+        extra = "ignore"
 
 
 settings = Settings()

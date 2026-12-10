@@ -88,6 +88,21 @@ npm run build
 
 ```bash
 cd backend
-pip install -r ../requirements.txt
+pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
+
+---
+
+## Deploying Backend on Render
+
+This repository includes a [`render.yaml`](./render.yaml) Blueprint. You can deploy via **New → Blueprint** on Render, or configure a **Web Service** manually with:
+
+- **Runtime**: `Python 3`
+- **Root Directory**: `backend`
+- **Build Command**: `pip install -r requirements.txt`
+- **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Health Check Path**: `/health`
+
+> **Supabase on Render Tip:** Render Web Services use IPv4 by default. In your Supabase Dashboard (**Connect → Connection String → Method: Session Pooler**), copy the **IPv4 Session Pooler URI** (`aws-0-<region>.pooler.supabase.com:5432`) for `DATABASE_URL`.
+
